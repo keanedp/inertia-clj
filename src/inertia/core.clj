@@ -13,7 +13,9 @@
     :encrypt-history    encrypt this page's history entry
     :clear-history      rotate the history encryption key
     :preserve-fragment  keep the URL fragment after a redirect to this page
-    :ssr                false to skip SSR for this response"
+    :ssr                true or false to use or skip SSR for this response,
+                        overriding the middleware's {:ssr {:default ..}}; has no
+                        effect when the middleware has no :ssr config"
   ([component] (render component {} nil))
   ([component props] (render component props nil))
   ([component props options]

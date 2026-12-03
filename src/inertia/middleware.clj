@@ -68,7 +68,7 @@
           (assoc :status (or (:status resp) 200) :body page-json)
           (set-header "Content-Type" "application/json")
           (set-header "X-Inertia" "true"))
-      (let [rendered (when (and ssr (not (false? (:ssr options))))
+      (let [rendered (when (and ssr (get options :ssr (get ssr :default true)))
                        (ssr/render page-json ssr))
             parts {:head (or (:head rendered) "")
                    :body (or (:body rendered) (html/body page-json id))
@@ -126,8 +126,11 @@
     :id           root element id, default \"app\"
     :encrypt-history?  encrypt history for every page
     :json-encode  (fn [x] json-string); default jsonista
-    :ssr          nil, or {:url .. :timeout-ms .. :on-error (fn [ex])}; :url is
-                  the full render endpoint, default http://127.0.0.1:13714/render"
+    :ssr          nil, or {:url .. :timeout-ms .. :on-error (fn [ex]) :default ..}
+                  :url is the full render endpoint, default
+                  http://127.0.0.1:13714/render. :default (true) says whether
+                  pages use SSR when their render call sets no :ssr option; set
+                  it false and pass {:ssr true} to `render` to opt pages in."
   ([handler] (wrap-inertia handler {}))
   ([handler opts]
    (letfn [(version-conflict [req version]

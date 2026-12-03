@@ -54,6 +54,21 @@
     (let [r ((app {:url "http://127.0.0.1:1/render" :on-error (fn [_] (throw (ex-info "called" {})))})
              (-> (mock/request :get "/") (mock/header "X-Inertia" "true")))]
       (is (= 200 (:status r)))))
+  (testing "with :default false, only responses with :ssr true use SSR"
+    (let [seen (atom nil)]
+      (with-stub-server 200 "{\"head\":[],\"body\":\"<div data-server-rendered=\\\"true\\\" id=\\\"app\\\"></div>\"}" seen
+        (fn [url]
+          (let [app (inertia/wrap-inertia
+                     (fn [req] (if (= "/seo" (:uri req))
+                                 (inertia/render "Blog/Post" {} {:ssr true})
+                                 (inertia/render "Dashboard" {})))
+                     {:ssr {:url url :default false}})]
+            (is (not (str/includes? (:body (app (mock/request :get "/dash"))) "data-server-rendered")))
+            (is (nil? @seen) "no render request for a page that did not opt in")
+            (is (str/includes? (:body (app (mock/request :get "/seo"))) "data-server-rendered")))))))
+  (testing ":ssr true has no effect without :ssr config"
+    (let [app (inertia/wrap-inertia (fn [_] (inertia/render "X" {} {:ssr true})) {})]
+      (is (str/includes? (:body (app (mock/request :get "/"))) "<div id=\"app\"></div>"))))
   (testing ":ssr false on the response skips it"
     (let [called (atom false)
           app (inertia/wrap-inertia (fn [_] (inertia/render "Home" {} {:ssr false}))

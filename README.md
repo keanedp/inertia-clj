@@ -79,6 +79,17 @@ Use the `:share` fn for props every page needs. Use `(inertia/share req {...})` 
 
 A failed render never fails the request. The page falls back to client-side rendering.
 
+SSR covers every page by default. To use it only on some pages, such as public pages that need SEO, set `:default false` and opt those pages in:
+
+```clojure
+{:ssr {:url "http://127.0.0.1:13714/render" :default false}}
+
+(inertia/render "Blog/Post" props {:ssr true})       ; server-rendered
+(inertia/render "Dashboard" props)                   ; client-rendered
+```
+
+With the default left on, `{:ssr false}` opts a page out.
+
 ### Testing your app
 
 ```clojure
