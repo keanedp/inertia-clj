@@ -11,6 +11,7 @@ clojure -M:test                                   # all tests (cognitect test-ru
 clojure -M:test -n inertia.page-test              # one namespace
 clojure -M:test -v inertia.page-test/some-test    # one test var
 clojure -T:build jar                              # target/inertia-clj-<version>.jar
+clojure -T:build deploy                           # jar + publish to Clojars (needs CLOJARS_USERNAME/CLOJARS_PASSWORD)
 clojure -X:codox                                  # docs site into target/doc
 ```
 
@@ -35,6 +36,10 @@ The request flow runs through four namespaces:
 Supporting namespaces: `inertia.ssr` POSTs the page JSON to the SSR server over a forced HTTP/1.1 client (the default h2c upgrade hangs against Node), and any failure returns nil so rendering falls back to client-side. `inertia.html` builds the `<script data-page=.. type="application/json">` element; JSON in it is escaped with `\u` sequences, not HTML entities. `inertia.testing` is public API for users' tests, not this repo's test helpers.
 
 Protocol coverage, meaning what is and isn't implemented yet, is listed in `doc/06-protocol-coverage.md`. Update it when adding protocol features.
+
+## Releasing
+
+Users install either as a git dep (`:git/tag` + `:git/sha`) or from Clojars as `io.github.keanedp/inertia-clj`. A release is: set `version` in `build.clj`, commit, tag that commit `v<version>`, push `main` and the tag. Then update the install snippets in `README.md` and `doc/01-getting-started.md` in a follow-up commit. The `:git/sha` must be the tagged commit's, because the Clojure CLI rejects a tag/SHA mismatch, and a commit can't contain its own SHA. `.github/workflows/release.yml` fails unless the tag equals `v` + the `build.clj` version, then runs the tests and runs `deploy` with the repo's Clojars secrets. A published Clojars version can't be replaced, so pushing a release tag is irreversible: confirm with the user first.
 
 ## Docs
 
