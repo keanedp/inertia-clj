@@ -6,21 +6,12 @@ It works with any Ring stack: Reitit, Compojure, http-kit, Jetty, sync or async 
 
 ## Install
 
-From [Clojars](https://clojars.org/io.github.keanedp/inertia-clj):
-
 ```clojure
 ;; deps.edn
 io.github.keanedp/inertia-clj {:mvn/version "0.1.1"}
 
 ;; Leiningen (project.clj)
 [io.github.keanedp/inertia-clj "0.1.1"]
-```
-
-Or straight from GitHub as a git dependency:
-
-```clojure
-;; deps.edn
-io.github.keanedp/inertia-clj {:git/tag "v0.1.0" :git/sha "baabb85"}
 ```
 
 ## Usage

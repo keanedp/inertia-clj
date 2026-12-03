@@ -73,9 +73,8 @@ clojure -T:build jar # build target/inertia-clj-<version>.jar
 
 ### Releasing
 
-1. Set `version` in `build.clj` and the Clojars versions in the install snippets of this README and `doc/01-getting-started.md`. Commit, and tag that commit `v<version>`.
+1. Set `version` in `build.clj` and in the install snippets of this README and `doc/01-getting-started.md`. Commit, and tag that commit `v<version>`.
 2. Push both: `git push origin main v<version>`.
-3. Update the git-dependency snippets with the new tag and its SHA (`git rev-parse --short v<version>^{commit}`), then commit and push. This has to come after tagging, because a commit can't contain its own SHA.
 
 The `release` workflow checks that the tag matches `build.clj`, runs the tests and publishes the jar to Clojars. Clojars never lets a version be overwritten, so a mistake needs a new version. Publishing needs the `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` (deploy token) repository secrets. `clojure -T:build deploy` publishes from your own machine with the same two environment variables.
 

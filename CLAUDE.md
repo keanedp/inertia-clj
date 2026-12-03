@@ -39,7 +39,7 @@ Protocol coverage, meaning what is and isn't implemented yet, is listed in `doc/
 
 ## Releasing
 
-Users install either as a git dep (`:git/tag` + `:git/sha`) or from Clojars as `io.github.keanedp/inertia-clj`. A release is: set `version` in `build.clj` and the Clojars (`:mvn/version` and Leiningen) snippets in `README.md` and `doc/01-getting-started.md`, commit, tag that commit `v<version>`, push `main` and the tag. Then update the git-dependency snippets in a follow-up commit. The `:git/sha` must be the tagged commit's, because the Clojure CLI rejects a tag/SHA mismatch, and a commit can't contain its own SHA. `.github/workflows/release.yml` fails unless the tag equals `v` + the `build.clj` version, then runs the tests and runs `deploy` with the repo's Clojars secrets. A published Clojars version can't be replaced, so pushing a release tag is irreversible: confirm with the user first.
+Users install from Clojars as `io.github.keanedp/inertia-clj`; the docs show only the Clojars coordinates (deps.edn and Leiningen), not a git dependency. A release is: set `version` in `build.clj` and in the install snippets in `README.md` and `doc/01-getting-started.md`, commit, tag that commit `v<version>`, push `main` and the tag. `.github/workflows/release.yml` fails unless the tag equals `v` + the `build.clj` version, then runs the tests and runs `deploy` with the repo's Clojars secrets. A published Clojars version can't be replaced, so pushing a release tag is irreversible: confirm with the user first.
 
 ## Docs
 
