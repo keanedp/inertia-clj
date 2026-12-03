@@ -111,9 +111,9 @@ Not yet supported: live props, Precognition, the infinite-scroll merge-intent he
 
 ```
 cd examples/react-vite
-npm install
-npm run dev          # Vite on :5173
-clojure -M:run       # app on http://localhost:3000   (SSR=1 for dev SSR)
+make vite            # terminal 1: Vite on :5173 (runs npm install first if needed)
+make server          # terminal 2: app on http://localhost:3000
+make server SSR=1    # or: with SSR for pages that opt in
 ```
 
 ## Development
