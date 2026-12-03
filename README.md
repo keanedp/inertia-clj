@@ -116,6 +116,15 @@ make server          # terminal 2: app on http://localhost:3000
 make server SSR=1    # or: with SSR for pages that opt in
 ```
 
+Without make:
+
+```
+npm install
+npm run dev          # terminal 1
+clojure -M:run       # terminal 2; for SSR set SSR=1 in the environment first
+                     # (PowerShell: $env:SSR = '1')
+```
+
 ## Development
 
 ```
