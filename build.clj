@@ -1,8 +1,7 @@
 (ns build
   (:require [clojure.tools.build.api :as b]))
 
-;; Replace with your Clojars group before the first deploy.
-(def lib 'io.github.inertia-clj/inertia-clj)
+(def lib 'io.github.keanedp/inertia-clj)
 (def version "0.1.0-SNAPSHOT")
 (def class-dir "target/classes")
 (def jar-file (format "target/%s-%s.jar" (name lib) version))

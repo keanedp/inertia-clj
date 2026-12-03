@@ -1,5 +1,5 @@
 {:paths ["server"]
- :deps {io.github.inertia-clj/inertia-clj {:local/root "../.."}
+ :deps {io.github.keanedp/inertia-clj {:local/root "../.."}
         ring/ring-core {:mvn/version "1.13.0"}
         ring/ring-jetty-adapter {:mvn/version "1.13.0"}
         metosin/reitit-ring {:mvn/version "0.7.2"}}

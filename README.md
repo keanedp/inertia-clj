@@ -8,7 +8,8 @@ It works with any Ring stack: Reitit, Compojure, http-kit, Jetty, sync or async 
 
 ```clojure
 ;; deps.edn
-io.github.inertia-clj/inertia-clj {:git/url "https://github.com/<you>/inertia-clj" :git/sha "..."}
+;; io.github.<user>/<repo> lets the Clojure CLI infer the GitHub URL
+io.github.keanedp/inertia-clj {:git/tag "v0.1.0" :git/sha "..."}
 ```
 
 ## Usage
