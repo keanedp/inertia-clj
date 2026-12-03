@@ -5,3 +5,6 @@ node_modules/
 dist/
 dist-ssr/
 .playwright-mcp/
+.idea/
+*.iml
+.clj-kondo/.cache/
