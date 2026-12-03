@@ -1,0 +1,45 @@
+(ns inertia.core
+  "Public API. Handlers return `render` or `location` responses, and
+  `wrap-inertia` turns them into HTML (first visit) or JSON (Inertia visits)."
+  (:refer-clojure :exclude [merge])
+  (:require [inertia.middleware :as mw]
+            [inertia.props :as props]))
+
+(defn render
+  "A response that renders `component` with `props`.
+
+  options:
+    :status             HTTP status, default 200
+    :encrypt-history    encrypt this page's history entry
+    :clear-history      rotate the history encryption key
+    :preserve-fragment  keep the URL fragment after a redirect to this page
+    :ssr                false to skip SSR for this response"
+  ([component] (render component {} nil))
+  ([component props] (render component props nil))
+  ([component props options]
+   {:status (get options :status 200)
+    :headers {}
+    mw/render-key {:component component :props props :options options}}))
+
+(defn location
+  "A redirect the client follows with a full page load, e.g. to an external
+  site. Inertia requests get 409 + X-Inertia-Location; others a plain 302."
+  [url]
+  {:status 409 :headers {} mw/location-key url})
+
+(defn share
+  "Returns `req` with `props` added to the props shared by every page it
+  renders. Call from your own middleware, before the handler runs."
+  [req props]
+  (update req mw/shared-key clojure.core/merge props))
+
+(def wrap-inertia mw/wrap-inertia)
+
+(def optional props/optional)
+(def always props/always)
+(def defer props/defer)
+(def merge props/merge)
+(def prepend props/prepend)
+(def deep-merge props/deep-merge)
+(def once props/once)
+(def scroll props/scroll)
