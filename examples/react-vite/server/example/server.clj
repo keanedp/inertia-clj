@@ -3,7 +3,9 @@
 
   Dev:   npm run dev   and   clojure -M:run         -> http://localhost:3000
   Prod:  npm run build and   APP_ENV=production clojure -M:run
-         (plus `node dist-ssr/app.js` when SSR=1)"
+         (plus `node dist-ssr/app.js` when SSR=1)
+
+  With SSR=1, only the Home page is server-rendered: SSR is opt-in per page."
   (:require [clojure.string :as str]
             [inertia.core :as inertia]
             [jsonista.core :as j]
@@ -70,7 +72,9 @@
 ;; Handlers
 
 (defn home [_]
-  (inertia/render "Home" {:message "Hello from Clojure"}))
+  ;; The public landing page opts in to SSR for SEO; the Users pages don't,
+  ;; because the middleware sets {:ssr {:default false}}.
+  (inertia/render "Home" {:message "Hello from Clojure"} {:ssr true}))
 
 (defn users-index [_]
   (inertia/render "Users/Index"
@@ -154,6 +158,7 @@
                           {:url (if production?
                                   "http://127.0.0.1:13714/render"
                                   (str vite-origin "/__inertia_ssr"))
+                           :default false
                            :on-error (fn [e] (println "SSR failed, rendering client-side:" (ex-message e)))})}]]}))
 
 (defn -main [& _]
