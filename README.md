@@ -8,9 +8,20 @@ It works with any Ring stack: Reitit, Compojure, http-kit, Jetty, sync or async 
 
 ## Install
 
+From [Clojars](https://clojars.org/io.github.keanedp/inertia-clj):
+
 ```clojure
 ;; deps.edn
-;; io.github.<user>/<repo> lets the Clojure CLI infer the GitHub URL
+io.github.keanedp/inertia-clj {:mvn/version "0.1.1"}
+
+;; Leiningen (project.clj)
+[io.github.keanedp/inertia-clj "0.1.1"]
+```
+
+Or straight from GitHub as a git dependency:
+
+```clojure
+;; deps.edn
 io.github.keanedp/inertia-clj {:git/tag "v0.1.0" :git/sha "baabb85"}
 ```
 
@@ -71,8 +82,12 @@ clojure -T:build jar # build target/inertia-clj-<version>.jar
 
 ### Releasing
 
-1. Set `version` in `build.clj`, commit, and tag that commit `v<version>`.
+1. Set `version` in `build.clj` and the Clojars versions in the install snippets of this README and `doc/01-getting-started.md`. Commit, and tag that commit `v<version>`.
 2. Push both: `git push origin main v<version>`.
-3. Update the install snippets in this README and `doc/01-getting-started.md` with the new tag and its SHA (`git rev-parse --short v<version>^{commit}`), then commit and push. This has to come after tagging, because a commit can't contain its own SHA.
+3. Update the git-dependency snippets with the new tag and its SHA (`git rev-parse --short v<version>^{commit}`), then commit and push. This has to come after tagging, because a commit can't contain its own SHA.
 
 The `release` workflow checks that the tag matches `build.clj`, runs the tests and publishes the jar to Clojars. Clojars never lets a version be overwritten, so a mistake needs a new version. Publishing needs the `CLOJARS_USERNAME` and `CLOJARS_PASSWORD` (deploy token) repository secrets. `clojure -T:build deploy` publishes from your own machine with the same two environment variables.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
