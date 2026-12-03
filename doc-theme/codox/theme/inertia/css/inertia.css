@@ -1,0 +1,23 @@
+/* Layered over Codox's default theme, which caps content at 680px. */
+
+.doc, .public, .namespace .index {
+    max-width: 1000px;
+}
+
+.doc table {
+    margin: 10px 0;
+    width: 100%;
+}
+
+.doc table th {
+    text-align: left;
+}
+
+.doc table td code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.markdown pre > code {
+    overflow-x: auto;
+}

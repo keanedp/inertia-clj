@@ -1,0 +1,8 @@
+{:cljdoc.doc/tree
+ [["Readme" {:file "README.md"}]
+  ["Getting started" {:file "doc/01-getting-started.md"}]
+  ["Responses and props" {:file "doc/02-responses-and-props.md"}]
+  ["Errors, flash and shared props" {:file "doc/03-errors-flash-shared.md"}]
+  ["Server-side rendering" {:file "doc/04-ssr.md"}]
+  ["Testing your app" {:file "doc/05-testing.md"}]
+  ["Protocol coverage" {:file "doc/06-protocol-coverage.md"}]]}

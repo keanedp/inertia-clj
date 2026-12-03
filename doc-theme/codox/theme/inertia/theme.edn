@@ -1,0 +1,2 @@
+{:resources ["css/inertia.css"]
+ :transforms [[:head] [:append [:link {:rel "stylesheet" :type "text/css" :href "css/inertia.css"}]]]}

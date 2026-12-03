@@ -35,13 +35,23 @@
   [req props]
   (update req mw/shared-key clojure.core/merge props))
 
-(def wrap-inertia mw/wrap-inertia)
+(defmacro ^:private defalias
+  "Defines `name` as `target`, carrying over its docstring and arglists so the
+  alias reads the same in the REPL and in generated docs."
+  {:clj-kondo/lint-as 'clojure.core/def}
+  [name target]
+  `(do (def ~name ~target)
+       (alter-meta! (var ~name) clojure.core/merge
+                    (select-keys (meta (var ~target)) [:doc :arglists]))
+       (var ~name)))
 
-(def optional props/optional)
-(def always props/always)
-(def defer props/defer)
-(def merge props/merge)
-(def prepend props/prepend)
-(def deep-merge props/deep-merge)
-(def once props/once)
-(def scroll props/scroll)
+(defalias wrap-inertia mw/wrap-inertia)
+
+(defalias optional props/optional)
+(defalias always props/always)
+(defalias defer props/defer)
+(defalias merge props/merge)
+(defalias prepend props/prepend)
+(defalias deep-merge props/deep-merge)
+(defalias once props/once)
+(defalias scroll props/scroll)
