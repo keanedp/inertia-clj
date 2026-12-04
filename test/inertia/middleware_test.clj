@@ -108,3 +108,7 @@
         out (promise)]
     (app (t/inertia-request :get "/") out (fn [e] (deliver out e)))
     (is (= {"errors" {} "a" 1} (get (t/page @out) "props")))))
+
+(deftest live-payload
+  (is (= {"__inertia" {"event" "Tick"}} (inertia/live-payload "Tick")))
+  (is (= {"__inertia" {"event" "Tick" "props" {"ticks" 7}}} (inertia/live-payload :Tick {"ticks" 7}))))

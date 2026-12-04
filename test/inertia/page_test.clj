@@ -148,3 +148,34 @@
 (deftest defer-and-optional-need-fns
   (is (thrown? clojure.lang.ExceptionInfo (p/defer 1)))
   (is (thrown? clojure.lang.ExceptionInfo (p/optional [1]))))
+
+(deftest live-props
+  (let [listener {:channel {:name "orders.1" :type "private"} :events ["OrderUpdated"]}]
+    (testing "a sent live prop is announced with its listeners and throttle"
+      (let [pg (build full-req {:order (p/live (fn [] {:id 1})
+                                               {:on {:channel "orders.1" :type :private :events "OrderUpdated"}
+                                                :throttle 5000})})]
+        (is (= {:id 1} (get-in pg [:props :order])))
+        (is (= {"order" {:listeners [listener] :throttle 5000}} (:liveProps pg)))))
+    (testing "deferred and unrequested optional live props are announced before they are sent"
+      (let [on {:on [{:channel "orders.1" :type :private :events ["OrderUpdated"]}
+                     {:channel "stats" :events [:Tick "Reset"] :params {:x 1}}]}
+            pg (build full-req {:d (p/live (p/defer (fn [] 1)) on)
+                                :o (p/live (p/optional (fn [] 2)) on)})]
+        (is (= {:errors {}} (:props pg)))
+        (is (= {"default" ["d"]} (:deferredProps pg)))
+        (is (= #{"d" "o"} (set (keys (:liveProps pg)))))
+        (is (= [listener {:channel {:name "stats" :type "public" :params {:x 1}} :events ["Tick" "Reset"]}]
+               (get-in pg [:liveProps "d" :listeners])))))
+    (testing "composes with merge, and no liveProps key without live props"
+      (let [pg (build full-req {:items (p/merge (p/live [1] {:on {:channel "c" :events "E"}}))})]
+        (is (= ["items"] (:mergeProps pg)))
+        (is (contains? (:liveProps pg) "items")))
+      (is (not (contains? (build full-req {:a 1}) :liveProps))))))
+
+(deftest live-validates-listeners
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {})))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on []})))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:events "E"}})))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c"}})))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c" :events "E" :type :secret}}))))

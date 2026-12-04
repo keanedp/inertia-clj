@@ -55,3 +55,15 @@
 (defalias deep-merge props/deep-merge)
 (defalias once props/once)
 (defalias scroll props/scroll)
+(defalias live props/live)
+
+(defn live-payload
+  "The `__inertia` envelope for a broadcast payload that refreshes live props.
+  `event` names the event for transports that route by channel alone. `props`,
+  keyed by prop path, are written into the page without a request; the client
+  ignores any prop that doesn't listen for the event. Merge the result into the
+  rest of your payload."
+  ([event] (live-payload event nil))
+  ([event props]
+   {"__inertia" (cond-> {"event" (name event)}
+                  (seq props) (assoc "props" props))}))
