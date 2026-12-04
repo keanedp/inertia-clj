@@ -12,7 +12,13 @@ let socket = null
 const key = (channel, event) => `${channel}\u0000${event}`
 
 function setStatus(connected) {
-  statusListeners.forEach((callback) => callback(connected))
+  statusListeners.forEach((callback) => {
+    try {
+      callback(connected)
+    } catch (error) {
+      console.error('live: status listener failed', error)
+    }
+  })
 }
 
 function connect() {
