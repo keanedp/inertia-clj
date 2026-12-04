@@ -5,7 +5,8 @@
   prop is included in the response), or a `Prop` built by the constructors
   below. Constructors compose, so `(merge (defer f))` is a deferred prop that
   the client appends to once it arrives."
-  (:refer-clojure :exclude [merge]))
+  (:refer-clojure :exclude [merge])
+  (:require [clojure.string :as str]))
 
 (defrecord Prop [value attrs])
 
@@ -82,6 +83,48 @@
   ([f] (once f nil))
   ([f {:keys [key expires-at fresh?]}]
    (with-attrs f {:once {:key (some-> key name) :expires-at expires-at :fresh? (boolean fresh?)}})))
+
+(def ^:private channel-types #{:public :private :presence :encrypted-private})
+
+(defn- ->listener [{:keys [channel type events params] :as l}]
+  (let [type (keyword (or type :public))
+        events (mapv name (if (coll? events) events (->vec events)))
+        channel (when (some? channel) (if (keyword? channel) (name channel) (str channel)))]
+    (when (str/blank? channel)
+      (throw (ex-info "inertia.props/live: a listener needs a :channel." {:listener l})))
+    (when (empty? events)
+      (throw (ex-info "inertia.props/live: a listener needs at least one event in :events." {:listener l})))
+    (when-not (channel-types type)
+      (throw (ex-info (str "inertia.props/live: unknown channel :type " type ".")
+                      {:listener l :allowed channel-types})))
+    (cond-> {:channel {:name channel :type (name type)}
+             :events events}
+      params (assoc-in [:channel :params] params))))
+
+(defn live
+  "The client refreshes this prop whenever one of the listed events is
+  broadcast, with a partial reload or with values carried in the event's
+  `__inertia.props`. Broadcasting is up to the app.
+
+  Options:
+    :on        a listener map, or a seq of them:
+                 :channel  channel name, unprefixed
+                 :type     :public (default), :private, :presence or :encrypted-private
+                 :events   an event name, or a seq of them
+                 :params   optional, passed to the client's transport untouched
+    :throttle  minimum millis between refreshes of this prop
+
+  Only top-level props can be live: a `live` nested inside another prop's
+  value is resolved like any other value and not announced."
+  [v {:keys [on throttle]}]
+  (let [listeners (mapv ->listener (if (map? on) [on] on))]
+    (when (empty? listeners)
+      (throw (ex-info "inertia.props/live needs at least one listener in :on." {:on on})))
+    (when-not (or (nil? throttle) (and (number? throttle) (not (neg? throttle))))
+      (throw (ex-info "inertia.props/live: :throttle must be a non-negative number of millis."
+                      {:throttle throttle})))
+    (with-attrs v {:live (cond-> {:listeners listeners}
+                           throttle (assoc :throttle throttle))})))
 
 (defn scroll
   "An infinite-scroll prop. The client appends items found under `:data-key`

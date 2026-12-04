@@ -108,3 +108,15 @@
         out (promise)]
     (app (t/inertia-request :get "/") out (fn [e] (deliver out e)))
     (is (= {"errors" {} "a" 1} (get (t/page @out) "props")))))
+
+(deftest live-props-on-the-wire
+  (let [app (inertia/wrap-inertia
+             (fn [_] (inertia/render "X" {:n (inertia/live 1 {:on {:channel "c" :events "E"}})}))
+             {})]
+    (is (= {"n" {"listeners" [{"channel" {"name" "c" "type" "public"} "events" ["E"]}]}}
+           (get (t/page (app (t/inertia-request :get "/"))) "liveProps"))
+        "string keys, and no throttle key when none is set")))
+
+(deftest live-payload
+  (is (= {"__inertia" {"event" "Tick"}} (inertia/live-payload "Tick")))
+  (is (= {"__inertia" {"event" "Tick" "props" {"ticks" 7}}} (inertia/live-payload :Tick {"ticks" 7}))))

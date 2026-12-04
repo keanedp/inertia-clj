@@ -7,6 +7,7 @@
 
   With SSR=1, only the Home page is server-rendered: SSR is opt-in per page."
   (:require [clojure.string :as str]
+            [example.live :as live]
             [inertia.core :as inertia]
             [jsonista.core :as j]
             [reitit.ring :as rr]
@@ -74,7 +75,13 @@
 (defn home [_]
   ;; The public landing page opts in to SSR for SEO; the Users pages don't,
   ;; because the middleware sets {:ssr {:default false}}.
-  (inertia/render "Home" {:message "Hello from Clojure"} {:ssr true}))
+  (inertia/render "Home"
+                  {:message "Hello from Clojure"
+                   ;; Refreshed with a partial reload whenever example.live
+                   ;; broadcasts a Tick on the public "ticks" channel.
+                   :ticks (inertia/live (fn [] @live/ticks)
+                                        {:on {:channel "ticks" :events "Tick"}})}
+                  {:ssr true}))
 
 (defn users-index [_]
   (inertia/render "Users/Index"
@@ -161,7 +168,16 @@
                            :default false
                            :on-error (fn [e] (println "SSR failed, rendering client-side:" (ex-message e)))})}]]}))
 
+(defn handler
+  "The WebSocket endpoint sits in front of the app, so session and Inertia
+  middleware never see the upgrade."
+  [req]
+  (if (= "/ws" (:uri req))
+    (live/ws-handler req)
+    (app req)))
+
 (defn -main [& _]
   (println "Listening on http://localhost:3000"
            (str "(" (if production? "production" "dev") (when ssr? ", SSR") ")"))
-  (jetty/run-jetty #'app {:port 3000 :join? true}))
+  (live/start-ticker!)
+  (jetty/run-jetty #'handler {:port 3000 :join? true}))

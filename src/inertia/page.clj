@@ -114,6 +114,17 @@
     (assoc-in acc [:onceProps (or key ks)] {:prop ks :expiresAt expires-at})
     acc))
 
+(defn- live-props
+  "`liveProps` for every live prop in `all`, sent or not: the client needs the
+  listeners of a deferred, held or optional prop before its value arrives."
+  [all]
+  (not-empty
+   (reduce-kv (fn [m k v]
+                (if-let [live (and (p/prop? v) (get-in v [:attrs :live]))]
+                  (assoc m (key->str k) live)
+                  m))
+              {} all)))
+
 ;; ---------------------------------------------------------------------------
 ;; Page
 
@@ -187,13 +198,15 @@
                          (scroll-meta ks prop value reset?)
                          (once-meta ks prop))))))
         acc (reduce-kv step {:props {}} all)
-        shared-keys (->> (keys shared) (map key->str) (filter #(find-key (:props acc) %)) vec)]
+        shared-keys (->> (keys shared) (map key->str) (filter #(find-key (:props acc) %)) vec)
+        live (live-props all)]
     (cond-> (merge {:component component
                     :props (:props acc)
                     :url (request-url req)
                     :version (or version "")}
                    (dissoc acc :props))
       (seq shared-keys) (assoc :sharedProps shared-keys)
+      live (assoc :liveProps live)
       (seq flash) (assoc :flash flash)
       encrypt-history (assoc :encryptHistory true)
       clear-history (assoc :clearHistory true)
