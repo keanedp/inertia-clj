@@ -21,8 +21,21 @@ function connect() {
 
   socket.onopen = () => setStatus(true)
   socket.onmessage = (message) => {
-    const { channel, event, payload } = JSON.parse(message.data)
-    handlers.get(key(channel, event))?.forEach((handler) => handler(payload))
+    let data
+    try {
+      data = JSON.parse(message.data)
+    } catch (error) {
+      console.error('live: ignoring a message that is not JSON', error)
+      return
+    }
+    // One failing handler must not keep the others from seeing the event.
+    handlers.get(key(data.channel, data.event))?.forEach((handler) => {
+      try {
+        handler(data.payload)
+      } catch (error) {
+        console.error('live: handler failed', error)
+      }
+    })
   }
   // Inertia refreshes every live prop once we report a reconnect, so ticks
   // missed while the server was down are picked up.

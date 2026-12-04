@@ -28,13 +28,22 @@
    (let [msg (j/write-value-as-string {"channel" channel "event" event "payload" payload})]
      (doseq [s @sockets]
        (when (ws/open? s)
-         (ws/send s msg (fn []) (fn [_] (swap! sockets disj s))))))))
+         ;; Closing a socket whose send failed makes the client reconnect
+         ;; and refresh, instead of silently missing every later event.
+         (ws/send s msg
+                  (fn [])
+                  (fn [e]
+                    (println "ws send failed, closing socket:" (ex-message e))
+                    (swap! sockets disj s)
+                    (ws/close s))))))))
 
 (defn ws-handler [req]
   (if (ws/upgrade-request? req)
     {::ws/listener {:on-open (fn [s] (swap! sockets conj s))
                     :on-close (fn [s _code _reason] (swap! sockets disj s))
-                    :on-error (fn [s _e] (swap! sockets disj s))}}
+                    :on-error (fn [s e]
+                                (println "ws error:" (ex-message e))
+                                (swap! sockets disj s))}}
     {:status 400 :headers {} :body "Expected a WebSocket upgrade."}))
 
 (defonce ^:private ticker (atom nil))

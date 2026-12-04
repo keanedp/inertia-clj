@@ -88,15 +88,16 @@
 
 (defn- ->listener [{:keys [channel type events params] :as l}]
   (let [type (keyword (or type :public))
-        events (mapv name (->vec events))]
-    (when (or (nil? channel) (and (string? channel) (str/blank? channel)))
+        events (mapv name (if (coll? events) events (->vec events)))
+        channel (when (some? channel) (if (keyword? channel) (name channel) (str channel)))]
+    (when (str/blank? channel)
       (throw (ex-info "inertia.props/live: a listener needs a :channel." {:listener l})))
     (when (empty? events)
       (throw (ex-info "inertia.props/live: a listener needs at least one event in :events." {:listener l})))
     (when-not (channel-types type)
       (throw (ex-info (str "inertia.props/live: unknown channel :type " type ".")
                       {:listener l :allowed channel-types})))
-    (cond-> {:channel {:name (name channel) :type (name type)}
+    (cond-> {:channel {:name channel :type (name type)}
              :events events}
       params (assoc-in [:channel :params] params))))
 
@@ -111,11 +112,17 @@
                  :type     :public (default), :private, :presence or :encrypted-private
                  :events   an event name, or a seq of them
                  :params   optional, passed to the client's transport untouched
-    :throttle  minimum millis between refreshes of this prop"
+    :throttle  minimum millis between refreshes of this prop
+
+  Only top-level props can be live: a `live` nested inside another prop's
+  value is resolved like any other value and not announced."
   [v {:keys [on throttle]}]
   (let [listeners (mapv ->listener (if (map? on) [on] on))]
     (when (empty? listeners)
       (throw (ex-info "inertia.props/live needs at least one listener in :on." {:on on})))
+    (when-not (or (nil? throttle) (and (number? throttle) (not (neg? throttle))))
+      (throw (ex-info "inertia.props/live: :throttle must be a non-negative number of millis."
+                      {:throttle throttle})))
     (with-attrs v {:live (cond-> {:listeners listeners}
                            throttle (assoc :throttle throttle))})))
 

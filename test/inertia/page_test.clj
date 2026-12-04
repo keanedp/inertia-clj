@@ -171,11 +171,21 @@
       (let [pg (build full-req {:items (p/merge (p/live [1] {:on {:channel "c" :events "E"}}))})]
         (is (= ["items"] (:mergeProps pg)))
         (is (contains? (:liveProps pg) "items")))
-      (is (not (contains? (build full-req {:a 1}) :liveProps))))))
+      (is (not (contains? (build full-req {:a 1}) :liveProps))))
+    (testing "a partial reload still announces the live props it leaves out"
+      (let [live-b (p/live (fn [] 2) {:on {:channel "c" :events "E"}})
+            pg (build (partial-req "Users/Index" :only ["a"]) {:a 1 :b live-b})]
+        (is (= {:a 1} (dissoc (:props pg) :errors)))
+        (is (= #{"b"} (set (keys (:liveProps pg)))))))))
 
 (deftest live-validates-listeners
   (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {})))
   (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on []})))
   (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:events "E"}})))
   (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c"}})))
-  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c" :events "E" :type :secret}}))))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c" :events "E" :type :secret}})))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c" :events "E"} :throttle "5000"})))
+  (is (thrown? clojure.lang.ExceptionInfo (p/live 1 {:on {:channel "c" :events "E"} :throttle -1})))
+  (testing "a set of events and a non-string channel name are accepted"
+    (let [l (get-in (p/live 1 {:on {:channel 7 :events #{"A"}}}) [:attrs :live :listeners 0])]
+      (is (= {:channel {:name "7" :type "public"} :events ["A"]} l)))))
