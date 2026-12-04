@@ -37,6 +37,10 @@ Supporting namespaces: `inertia.ssr` POSTs the page JSON to the SSR server over 
 
 Protocol coverage, meaning what is and isn't implemented yet, is listed in `doc/06-protocol-coverage.md`. Update it when adding protocol features.
 
+## Branches
+
+Work goes on a branch, not on `main`. Name feature branches `feature/<topic>` and bug-fix branches `fix/<topic>`, e.g. `feature/live-props` or `fix/redirect-status`.
+
 ## Releasing
 
 Users install from Clojars as `io.github.keanedp/inertia-clj`; the docs show only the Clojars coordinates (deps.edn and Leiningen), not a git dependency. A release is: set `version` in `build.clj` and in the install snippets in `README.md` and `doc/01-getting-started.md`, commit, tag that commit `v<version>`, push `main` and the tag. `.github/workflows/release.yml` fails unless the tag equals `v` + the `build.clj` version, then runs the tests and runs `deploy` with the repo's Clojars secrets. A published Clojars version can't be replaced, so pushing a release tag is irreversible: confirm with the user first.
